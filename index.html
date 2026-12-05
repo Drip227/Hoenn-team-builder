@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoenn Team Builder</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7fb;--card:#fff;--tx:#1b2433;--mu:#66738a;--bd:#d9e0ec;--ac:#1e7fd6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#1a2230;--tx:#e8edf6;--mu:#93a0b8;--bd:#2c374b;--ac:#4aa3ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151f;--card:#1a2230;--tx:#e8edf6;--mu:#93a0b8;--bd:#2c374b;--ac:#4aa3ff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:1.5rem}.sub{color:var(--mu);margin:0 0 16px;font-size:.9rem}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.slot{min-height:104px;border:2px dashed var(--bd);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;background:var(--card);cursor:pointer;text-align:center;transition:.15s}
+.slot.over{border-color:var(--ac);transform:scale(1.03)}
+.slot.full{border-style:solid}
+.slot .e{color:var(--mu);font-size:.85rem}
+.orb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:1.2rem;text-shadow:0 1px 2px #0006}
+.nm{font-weight:600;font-size:.9rem}
+.t{display:inline-block;color:#fff;font-size:.65rem;font-weight:600;padding:1px 7px;border-radius:99px;margin:1px;text-shadow:0 1px 1px #0004}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input,select,button{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+input{flex:1;min-width:140px}button{cursor:pointer}button:hover{border-color:var(--ac)}
+.sum{font-size:.85rem;color:var(--mu);min-height:24px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:center;cursor:grab;user-select:none;transition:.12s}
+.c:hover{border-color:var(--ac);transform:translateY(-2px)}
+.c.on{opacity:.4;cursor:not-allowed}
+.c .orb{margin:0 auto 4px}.n{font-size:.65rem;color:var(--mu)}
+.sub2{margin:18px 0 8px;font-size:1.1rem}
+.sb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.sb input{max-width:240px}
+.sb button{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:20px}
+.tm{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
+.tm h3{margin:0 0 6px;font-size:1rem;display:flex;justify-content:space-between;gap:6px}
+.tm .mini{display:flex;gap:4px;flex-wrap:wrap}.tm .orb{width:34px;height:34px;font-size:.9rem}
+.tm .x{border:0;background:none;color:var(--mu);padding:0 4px;cursor:pointer}
+.msg{font-size:.8rem;color:var(--mu)}
+</style></head><body><main>
+<h1>Hoenn Team Builder</h1>
+<p class="sub">Tap a Pokémon or drag it into a slot. Tap a filled slot to remove it.</p>
+<div class="team" id="team"></div>
+<div class="sum" id="sum"></div>
+<div class="sb"><input id="nm" maxlength="30" placeholder="Your name" aria-label="Your name"><button id="sub">Add my team to the list</button><span class="msg" id="msg"></span></div>
+<h2 class="sub2">Everyone’s teams</h2>
+<div class="lst" id="lst"><span class="msg">Loading…</span></div>
+<div class="bar">
+<input id="q" placeholder="Search name or #…" aria-label="Search">
+<select id="f" aria-label="Type filter"><option value="">All types</option></select>
+<button id="rnd">🎲 Random team</button><button id="clr">Clear</button>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const TC={Grass:"#5fb54a",Fire:"#f0803c",Water:"#4a90e2",Normal:"#a0a29a",Bug:"#a3b820",Dark:"#6b5a4e",Flying:"#8aa2ee",Psychic:"#f0568a",Fairy:"#e89ac7",Fighting:"#c03028",Poison:"#a040a0",Rock:"#b8a038",Ghost:"#705898",Steel:"#8e8ea8",Electric:"#e6b800",Ice:"#68c4c4",Dragon:"#6f38f6",Ground:"#d6b45a"};
+const RAW="Treecko:Grass,Grovyle:Grass,Sceptile:Grass,Torchic:Fire,Combusken:Fire/Fighting,Blaziken:Fire/Fighting,Mudkip:Water,Marshtomp:Water/Ground,Swampert:Water/Ground,Poochyena:Dark,Mightyena:Dark,Zigzagoon:Normal,Linoone:Normal,Wurmple:Bug,Silcoon:Bug,Beautifly:Bug/Flying,Cascoon:Bug,Dustox:Bug/Poison,Lotad:Water/Grass,Lombre:Water/Grass,Ludicolo:Water/Grass,Seedot:Grass,Nuzleaf:Grass/Dark,Shiftry:Grass/Dark,Taillow:Normal/Flying,Swellow:Normal/Flying,Wingull:Water/Flying,Pelipper:Water/Flying,Ralts:Psychic/Fairy,Kirlia:Psychic/Fairy,Gardevoir:Psychic/Fairy,Surskit:Bug/Water,Masquerain:Bug/Flying,Shroomish:Grass,Breloom:Grass/Fighting,Slakoth:Normal,Vigoroth:Normal,Slaking:Normal,Nincada:Bug/Ground,Ninjask:Bug/Flying,Shedinja:Bug/Ghost,Whismur:Normal,Loudred:Normal,Exploud:Normal,Makuhita:Fighting,Hariyama:Fighting,Azurill:Normal/Fairy,Nosepass:Rock,Skitty:Normal,Delcatty:Normal,Sableye:Dark/Ghost,Mawile:Steel/Fairy,Aron:Steel/Rock,Lairon:Steel/Rock,Aggron:Steel/Rock,Meditite:Fighting/Psychic,Medicham:Fighting/Psychic,Electrike:Electric,Manectric:Electric,Plusle:Electric,Minun:Electric,Volbeat:Bug,Illumise:Bug,Roselia:Grass/Poison,Gulpin:Poison,Swalot:Poison,Carvanha:Water/Dark,Sharpedo:Water/Dark,Wailmer:Water,Wailord:Water,Numel:Fire/Ground,Camerupt:Fire/Ground,Torkoal:Fire,Spoink:Psychic,Grumpig:Psychic,Spinda:Normal,Trapinch:Ground,Vibrava:Ground/Dragon,Flygon:Ground/Dragon,Cacnea:Grass,Cacturne:Grass/Dark,Swablu:Normal/Flying,Altaria:Dragon/Flying,Zangoose:Normal,Seviper:Poison,Lunatone:Rock/Psychic,Solrock:Rock/Psychic,Barboach:Water/Ground,Whiscash:Water/Ground,Corphish:Water,Crawdaunt:Water/Dark,Baltoy:Ground/Psychic,Claydol:Ground/Psychic,Lileep:Rock/Grass,Cradily:Rock/Grass,Anorith:Rock/Bug,Armaldo:Rock/Bug,Feebas:Water,Milotic:Water,Castform:Normal,Kecleon:Normal,Shuppet:Ghost,Banette:Ghost,Duskull:Ghost,Dusclops:Ghost,Tropius:Grass/Flying,Chimecho:Psychic,Absol:Dark,Wynaut:Psychic,Snorunt:Ice,Glalie:Ice,Spheal:Ice/Water,Sealeo:Ice/Water,Walrein:Ice/Water,Clamperl:Water,Huntail:Water,Gorebyss:Water,Relicanth:Water/Rock,Luvdisc:Water,Bagon:Dragon,Shelgon:Dragon,Salamence:Dragon/Flying,Beldum:Steel/Psychic,Metang:Steel/Psychic,Metagross:Steel/Psychic,Regirock:Rock,Regice:Ice,Registeel:Steel,Latias:Dragon/Psychic,Latios:Dragon/Psychic,Kyogre:Water,Groudon:Ground,Rayquaza:Dragon/Flying,Jirachi:Steel/Psychic,Deoxys:Psychic";
+const DEX=RAW.split(",").map((s,i)=>{const[n,t]=s.split(":");return{id:252+i,name:n,types:t.split("/")}});
+const team=Array(3).fill(null);
+const $=id=>document.getElementById(id);
+const tags=ts=>ts.map(t=>`<span class="t" style="background:${TC[t]}">${t}</span>`).join("");
+const orb=p=>`<div class="orb" style="background:linear-gradient(135deg,${TC[p.types[0]]},${TC[p.types[1]||p.types[0]]})">${p.name[0]}</div>`;
+Object.keys(TC).sort().forEach(t=>$("f").insertAdjacentHTML("beforeend",`<option>${t}</option>`));
+function add(p,i){if(team.some(x=>x&&x.id===p.id))return;
+ if(i==null)i=team.indexOf(null);if(i<0)return;team[i]=p;render()}
+function render(){
+ $("team").innerHTML="";
+ team.forEach((p,i)=>{const d=document.createElement("div");d.className="slot"+(p?" full":"");
+  d.innerHTML=p?`${orb(p)}<div class="nm">${p.name}</div><div>${tags(p.types)}</div>`:`<div class="e">Slot ${i+1}</div>`;
+  d.onclick=()=>{team[i]=null;render()};
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over")};
+  d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");const p=DEX.find(x=>x.id==e.dataTransfer.getData("text"));if(p){if(team[i])team[i]=null;add(p,i)}};
+  $("team").appendChild(d)});
+ const cnt={};team.filter(Boolean).forEach(p=>p.types.forEach(t=>cnt[t]=(cnt[t]||0)+1));
+ const n=team.filter(Boolean).length;
+ $("sum").innerHTML=n?`${n}/3 · Types: ${Object.entries(cnt).map(([t,c])=>`<span class="t" style="background:${TC[t]}">${t}${c>1?" ×"+c:""}</span>`).join("")}`:"Your team is empty.";
+ grid()}
+function grid(){
+ const q=$("q").value.toLowerCase().trim(),f=$("f").value;
+ $("grid").innerHTML="";
+ DEX.filter(p=>(!q||p.name.toLowerCase().includes(q)||String(p.id).includes(q))&&(!f||p.types.includes(f))).forEach(p=>{
+  const on=team.some(x=>x&&x.id===p.id);
+  const d=document.createElement("div");d.className="c"+(on?" on":"");d.draggable=!on;
+  d.innerHTML=`${orb(p)}<div class="n">#${p.id}</div><div class="nm">${p.name}</div><div>${tags(p.types)}</div>`;
+  d.onclick=()=>add(p);d.ondragstart=e=>e.dataTransfer.setData("text",p.id);
+  $("grid").appendChild(d)})}
+$("q").oninput=grid;$("f").onchange=grid;
+$("clr").onclick=()=>{team.fill(null);render()};
+$("rnd").onclick=()=>{team.fill(null);[...DEX].sort(()=>Math.random()-.5).slice(0,3).forEach((p,i)=>team[i]=p);render()};
+render();
+let local=false,TOK="";
+try{TOK=localStorage.getItem("hoenn-tok")||"";if(!TOK){TOK=crypto.randomUUID();localStorage.setItem("hoenn-tok",TOK)}}catch(e){TOK=String(Math.random()).slice(2)}
+const API="/.netlify/functions/teams",H={"Content-Type":"application/json","x-token":TOK};
+function esc(t){const d=document.createElement("span");d.textContent=t;return d.innerHTML}
+function lget(){try{return JSON.parse(localStorage.getItem("hoenn-teams")||"[]")}catch(e){return[]}}
+function lset(a){try{localStorage.setItem("hoenn-teams",JSON.stringify(a))}catch(e){}}
+function showList(items){
+ const L=$("lst");L.innerHTML="";
+ if(!items.length){L.innerHTML='<span class="msg">No teams yet — be the first!</span>';return}
+ items.forEach(v=>{const ps=(v.team||[]).map(i=>DEX.find(x=>x.id===i)).filter(Boolean);
+  const el=document.createElement("div");el.className="tm";
+  el.innerHTML=`<h3><span>${esc(String(v.name||"Trainer").slice(0,30))}</span>${v.mine?'<button class="x" title="Remove my team">✕</button>':""}</h3><div class="mini">${ps.map(p=>`<div title="${p.name}">${orb(p)}</div>`).join("")}</div><div class="msg">${esc(ps.map(p=>p.name).join(", "))}</div>`;
+  const x=el.querySelector(".x");if(x)x.onclick=async()=>{if(local){lset(lget().filter(t=>t.id!==v.id));showList(lget().map(t=>({...t,mine:true})))}else{try{await fetch(API,{method:"DELETE",headers:H})}catch(e){}load()}};
+  L.appendChild(el)})}
+async function load(){
+ try{const r=await fetch(API,{headers:H});if(!r.ok)throw 0;showList(await r.json())}
+ catch(e){local=true;showList(lget().map(t=>({...t,mine:true})));$("msg").textContent="Offline mode: teams are saved on this device only."}}
+$("sub").onclick=async()=>{
+ const name=$("nm").value.trim(),ids=team.filter(Boolean).map(p=>p.id);
+ if(!name){$("msg").textContent="Enter your name first.";return}
+ if(!ids.length){$("msg").textContent="Pick at least one Pokémon.";return}
+ if(local){const a=lget();a.push({id:String(Date.now()),name,team:ids});lset(a);showList(a.map(t=>({...t,mine:true})));$("msg").textContent="Saved on this device.";return}
+ try{const r=await fetch(API,{method:"POST",headers:H,body:JSON.stringify({name,team:ids})});
+  if(!r.ok)throw 0;$("msg").textContent="Added! Submitting again updates your team.";load()}
+ catch(e){$("msg").textContent="Couldn’t save. Try again."}};
+load();
+</script></body></html>
