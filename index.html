@@ -57,7 +57,7 @@ input{flex:1;min-width:140px}button{cursor:pointer}button:hover{border-color:var
 const TC={Grass:"#5fb54a",Fire:"#f0803c",Water:"#4a90e2",Normal:"#a0a29a",Bug:"#a3b820",Dark:"#6b5a4e",Flying:"#8aa2ee",Psychic:"#f0568a",Fairy:"#e89ac7",Fighting:"#c03028",Poison:"#a040a0",Rock:"#b8a038",Ghost:"#705898",Steel:"#8e8ea8",Electric:"#e6b800",Ice:"#68c4c4",Dragon:"#6f38f6",Ground:"#d6b45a"};
 const RAW="Treecko:Grass,Grovyle:Grass,Sceptile:Grass,Torchic:Fire,Combusken:Fire/Fighting,Blaziken:Fire/Fighting,Mudkip:Water,Marshtomp:Water/Ground,Swampert:Water/Ground,Poochyena:Dark,Mightyena:Dark,Zigzagoon:Normal,Linoone:Normal,Wurmple:Bug,Silcoon:Bug,Beautifly:Bug/Flying,Cascoon:Bug,Dustox:Bug/Poison,Lotad:Water/Grass,Lombre:Water/Grass,Ludicolo:Water/Grass,Seedot:Grass,Nuzleaf:Grass/Dark,Shiftry:Grass/Dark,Taillow:Normal/Flying,Swellow:Normal/Flying,Wingull:Water/Flying,Pelipper:Water/Flying,Ralts:Psychic/Fairy,Kirlia:Psychic/Fairy,Gardevoir:Psychic/Fairy,Surskit:Bug/Water,Masquerain:Bug/Flying,Shroomish:Grass,Breloom:Grass/Fighting,Slakoth:Normal,Vigoroth:Normal,Slaking:Normal,Nincada:Bug/Ground,Ninjask:Bug/Flying,Shedinja:Bug/Ghost,Whismur:Normal,Loudred:Normal,Exploud:Normal,Makuhita:Fighting,Hariyama:Fighting,Azurill:Normal/Fairy,Nosepass:Rock,Skitty:Normal,Delcatty:Normal,Sableye:Dark/Ghost,Mawile:Steel/Fairy,Aron:Steel/Rock,Lairon:Steel/Rock,Aggron:Steel/Rock,Meditite:Fighting/Psychic,Medicham:Fighting/Psychic,Electrike:Electric,Manectric:Electric,Plusle:Electric,Minun:Electric,Volbeat:Bug,Illumise:Bug,Roselia:Grass/Poison,Gulpin:Poison,Swalot:Poison,Carvanha:Water/Dark,Sharpedo:Water/Dark,Wailmer:Water,Wailord:Water,Numel:Fire/Ground,Camerupt:Fire/Ground,Torkoal:Fire,Spoink:Psychic,Grumpig:Psychic,Spinda:Normal,Trapinch:Ground,Vibrava:Ground/Dragon,Flygon:Ground/Dragon,Cacnea:Grass,Cacturne:Grass/Dark,Swablu:Normal/Flying,Altaria:Dragon/Flying,Zangoose:Normal,Seviper:Poison,Lunatone:Rock/Psychic,Solrock:Rock/Psychic,Barboach:Water/Ground,Whiscash:Water/Ground,Corphish:Water,Crawdaunt:Water/Dark,Baltoy:Ground/Psychic,Claydol:Ground/Psychic,Lileep:Rock/Grass,Cradily:Rock/Grass,Anorith:Rock/Bug,Armaldo:Rock/Bug,Feebas:Water,Milotic:Water,Castform:Normal,Kecleon:Normal,Shuppet:Ghost,Banette:Ghost,Duskull:Ghost,Dusclops:Ghost,Tropius:Grass/Flying,Chimecho:Psychic,Absol:Dark,Wynaut:Psychic,Snorunt:Ice,Glalie:Ice,Spheal:Ice/Water,Sealeo:Ice/Water,Walrein:Ice/Water,Clamperl:Water,Huntail:Water,Gorebyss:Water,Relicanth:Water/Rock,Luvdisc:Water,Bagon:Dragon,Shelgon:Dragon,Salamence:Dragon/Flying,Beldum:Steel/Psychic,Metang:Steel/Psychic,Metagross:Steel/Psychic,Regirock:Rock,Regice:Ice,Registeel:Steel,Latias:Dragon/Psychic,Latios:Dragon/Psychic,Kyogre:Water,Groudon:Ground,Rayquaza:Dragon/Flying,Jirachi:Steel/Psychic,Deoxys:Psychic";
 const DEX=RAW.split(",").map((s,i)=>{const[n,t]=s.split(":");return{id:252+i,name:n,types:t.split("/")}});
-const team=Array(3).fill(null);
+const team=Array(1).fill(null);
 const $=id=>document.getElementById(id);
 const tags=ts=>ts.map(t=>`<span class="t" style="background:${TC[t]}">${t}</span>`).join("");
 const orb=p=>`<div class="orb" style="background:linear-gradient(135deg,${TC[p.types[0]]},${TC[p.types[1]||p.types[0]]})">${p.name[0]}</div>`;
@@ -75,7 +75,7 @@ function render(){
   $("team").appendChild(d)});
  const cnt={};team.filter(Boolean).forEach(p=>p.types.forEach(t=>cnt[t]=(cnt[t]||0)+1));
  const n=team.filter(Boolean).length;
- $("sum").innerHTML=n?`${n}/3 · Types: ${Object.entries(cnt).map(([t,c])=>`<span class="t" style="background:${TC[t]}">${t}${c>1?" ×"+c:""}</span>`).join("")}`:"Your team is empty.";
+ $("sum").innerHTML=n?`${n}/1 · Types: ${Object.entries(cnt).map(([t,c])=>`<span class="t" style="background:${TC[t]}">${t}${c>1?" ×"+c:""}</span>`).join("")}`:"Pick your Pokémon.";
  grid()}
 function grid(){
  const q=$("q").value.toLowerCase().trim(),f=$("f").value;
@@ -88,7 +88,7 @@ function grid(){
   $("grid").appendChild(d)})}
 $("q").oninput=grid;$("f").onchange=grid;
 $("clr").onclick=()=>{team.fill(null);render()};
-$("rnd").onclick=()=>{team.fill(null);[...DEX].sort(()=>Math.random()-.5).slice(0,3).forEach((p,i)=>team[i]=p);render()};
+$("rnd").onclick=()=>{team.fill(null);[...DEX].sort(()=>Math.random()-.5).slice(0,1).forEach((p,i)=>team[i]=p);render()};
 render();
 let local=false,TOK="";
 try{TOK=localStorage.getItem("hoenn-tok")||"";if(!TOK){TOK=crypto.randomUUID();localStorage.setItem("hoenn-tok",TOK)}}catch(e){TOK=String(Math.random()).slice(2)}
@@ -110,7 +110,7 @@ async function load(){
 $("sub").onclick=async()=>{
  const name=$("nm").value.trim(),ids=team.filter(Boolean).map(p=>p.id);
  if(!name){$("msg").textContent="Enter your name first.";return}
- if(!ids.length){$("msg").textContent="Pick at least one Pokémon.";return}
+ if(!ids.length){$("msg").textContent="Pick a Pokémon first.";return}
  if(local){const a=lget();a.push({id:String(Date.now()),name,team:ids});lset(a);showList(a.map(t=>({...t,mine:true})));$("msg").textContent="Saved on this device.";return}
  try{const r=await fetch(API,{method:"POST",headers:H,body:JSON.stringify({name,team:ids})});
   if(!r.ok)throw 0;$("msg").textContent="Added! Submitting again updates your team.";load()}
