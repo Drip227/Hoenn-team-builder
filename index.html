@@ -38,6 +38,7 @@ input{flex:1;min-width:140px}button{cursor:pointer}button:hover{border-color:var
 .tm .mini{display:flex;gap:4px;flex-wrap:wrap}.tm .orb{width:34px;height:34px;font-size:.9rem}
 .tm .x{border:0;background:none;color:var(--mu);padding:0 4px;cursor:pointer}
 .msg{font-size:.8rem;color:var(--mu)}
+.orb{position:relative;overflow:hidden}.orb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.orb.has span{display:none}.orb.has{background:var(--bd)!important}.slot .orb,.c .orb{width:68px;height:68px}.tm .orb{width:44px;height:44px}
 </style></head><body><main>
 <h1>Hoenn Team Builder</h1>
 <p class="sub">Tap a Pokémon or drag it into a slot. Tap a filled slot to remove it.</p>
@@ -60,7 +61,7 @@ const DEX=RAW.split(",").map((s,i)=>{const[n,t]=s.split(":");return{id:252+i,nam
 const team=Array(2).fill(null);
 const $=id=>document.getElementById(id);
 const tags=ts=>ts.map(t=>`<span class="t" style="background:${TC[t]}">${t}</span>`).join("");
-const orb=p=>`<div class="orb" style="background:linear-gradient(135deg,${TC[p.types[0]]},${TC[p.types[1]||p.types[0]]})">${p.name[0]}</div>`;
+const orb=p=>`<div class="orb" style="background:linear-gradient(135deg,${TC[p.types[0]]},${TC[p.types[1]||p.types[0]]})"><img src="sprites/${p.id}.png" alt="" loading="lazy" onload="this.parentNode.classList.add('has')" onerror="this.remove()"><span>${p.name[0]}</span></div>`;
 Object.keys(TC).sort().forEach(t=>$("f").insertAdjacentHTML("beforeend",`<option>${t}</option>`));
 function add(p,i){if(team.some(x=>x&&x.id===p.id))return;
  if(i==null)i=team.indexOf(null);if(i<0)return;team[i]=p;render()}
