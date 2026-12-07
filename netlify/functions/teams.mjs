@@ -19,7 +19,7 @@ export default async (req) => {
     try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
     const name = String(body.name || "").replace(/[<>]/g, "").trim().slice(0, 30);
     const ids = Array.isArray(body.team) ? [...new Set(body.team.map(Number))] : [];
-    if (!name || ids.length < 1 || ids.length > 3 || ids.some((n) => !Number.isInteger(n) || n < 252 || n > 386))
+    if (!name || ids.length < 1 || ids.length > 2 || ids.some((n) => !Number.isInteger(n) || n < 252 || n > 386))
       return json({ error: "invalid team" }, 400);
     list = list.filter((e) => e.token !== token);
     list.push({ name, team: ids, at: Date.now(), token });
